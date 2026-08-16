@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Instructions - Placement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body { background: linear-gradient(135deg, #f0f2f5 0%, #e8eaf6 100%); min-height: 100vh; padding-top: 60px; }
+        .navbar-custom { background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3f51b5 100%); box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 12px 0; }
+        .navbar-custom .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; }
+        .navbar-custom .navbar-brand span { color: #ffd700; }
+        .btn-gold { background: linear-gradient(135deg, #ffd700 0%, #f9a825 100%); border: none; color: #1a1a2e; font-weight: 600; padding: 12px 30px; border-radius: 8px; transition: all 0.3s ease; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4); color: #1a1a2e; }
+        .card { border: none; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .card-header { background: linear-gradient(135deg, #1a237e 0%, #283593 100%); border: none; border-radius: 16px 16px 0 0 !important; color: #fff; padding: 20px 30px; }
+        .instruction-list { list-style: none; padding: 0; }
+        .instruction-list li { padding: 12px 16px; border-bottom: 1px solid #eef2f7; display: flex; align-items: center; gap: 12px; }
+        .instruction-list li:last-child { border-bottom: none; }
+        .instruction-list li i { font-size: 1.3rem; color: #283593; }
+        
+        @media (max-width: 768px) {
+            body { padding-top: 55px; }
+            .navbar-custom .navbar-brand { font-size: 1rem; }
+            .card-header { padding: 15px 20px; }
+            .card-header h3 { font-size: 1.2rem; }
+            .card-body { padding: 16px; }
+            .instruction-list li { padding: 10px 12px; font-size: 0.9rem; }
+            .instruction-list li i { font-size: 1rem; }
+            .btn-gold { padding: 10px 20px; font-size: 0.9rem; }
+            .alert { font-size: 0.9rem; padding: 12px 16px; }
+            .alert ul { padding-left: 20px; }
+        }
+        @media (max-width: 480px) {
+            .card-header h3 { font-size: 1rem; }
+            .instruction-list li { font-size: 0.8rem; padding: 8px 10px; }
+            .btn-gold { padding: 8px 16px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'student_dashboard' %}">🎓 Placement<span>Portal</span></a>
+            <span class="text-white opacity-75"><i class="bi bi-person-circle"></i> {{ request.user.username }}</span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header"><h3 class="mb-0">{{ test.name }}</h3></div>
+                    <div class="card-body p-4">
+                        <h5 class="text-primary"><i class="bi bi-info-circle"></i> Test Instructions</h5>
+                        <ul class="instruction-list">
+                            <li><i class="bi bi-file-text"></i> Total Questions: <strong>{{ total_questions }}</strong></li>
+                            <li><i class="bi bi-clock"></i> Time Limit: <strong>{{ test.time_limit_minutes }} minutes</strong></li>
+                            <li><i class="bi bi-trophy"></i> Passing Score: <strong>{{ test.passing_score }}%</strong></li>
+                            <li><i class="bi bi-tags"></i> Type: <strong>{{ test.get_test_type_display }}</strong></li>
+                        </ul>
+                        <div class="alert alert-warning">
+                            <strong><i class="bi bi-exclamation-triangle"></i> Important Instructions:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Read each question carefully before answering.</li>
+                                <li>You cannot pause the test once started.</li>
+                                <li>Test will auto-submit when time runs out.</li>
+                                <li>Each question carries 1 mark.</li>
+                                <li>No negative marking.</li>
+                            </ul>
+                        </div>
+                        <form action="{% url 'start_test' test.id %}" method="GET" class="mt-3">
+                            <button type="submit" class="btn btn-gold w-100"><i class="bi bi-play-circle"></i> Start Test Now</button>
+                        </form>
+                        <div class="text-center mt-3"><a href="{% url 'student_dashboard' %}" class="btn btn-link">← Back to Dashboard</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

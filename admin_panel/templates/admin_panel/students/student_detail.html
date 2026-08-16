@@ -1,0 +1,102 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Student Details{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>👤 Student Details</h2>
+        <a href="{% url 'admin_panel:student_list' %}" class="btn btn-secondary-custom">
+            <i class="bi bi-arrow-left"></i> Back to Students
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary-gradient">
+                    <h5 class="mb-0"><i class="bi bi-person-circle"></i> Profile</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #1a237e 0%, #283593 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 2.5rem; color: #fff;">
+                            {{ student.username|make_list|first|upper }}
+                        </div>
+                    </div>
+                    <table class="table table-borderless">
+                        <tr><td><strong>Username</strong></td><td>{{ student.username }}</td></tr>
+                        <tr><td><strong>Email</strong></td><td>{{ student.email }}</td></tr>
+                        <tr><td><strong>Roll Number</strong></td><td>{{ student.student_profile.roll_number|default:"-" }}</td></tr>
+                        <tr><td><strong>Branch</strong></td><td>{{ student.student_profile.branch|default:"-" }}</td></tr>
+                        <tr><td><strong>Year</strong></td><td>{{ student.student_profile.year|default:"-" }}</td></tr>
+                        <tr><td><strong>Registered</strong></td><td>{{ student.date_joined|date:"M d, Y" }}</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">📊 Performance Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <h6>Total Attempts</h6>
+                            <h2 class="text-primary">{{ total_attempts }}</h2>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Passed</h6>
+                            <h2 class="text-success">{{ passed }}</h2>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Failed</h6>
+                            <h2 class="text-danger">{{ failed }}</h2>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <h6>Average Score</h6>
+                        <h2 class="{% if avg_score >= 60 %}text-success{% elif avg_score >= 40 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ avg_score }}%
+                        </h2>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-secondary-custom text-white">
+                    <h5 class="mb-0">📋 Test History</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if attempts %}
+                        <div class="list-group list-group-flush">
+                            {% for attempt in attempts %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center {% if attempt.is_passed %}border-success{% else %}border-danger{% endif %}">
+                                    <div>
+                                        <strong>{{ attempt.test.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ attempt.submitted_at|date:"M d, Y" }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge {% if attempt.is_passed %}bg-success{% else %}bg-danger{% endif %}">
+                                            {{ attempt.score_obtained|floatformat:1 }}%
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-clipboard-x display-4 text-muted"></i>
+                            <p class="text-muted mt-2">No test attempts yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

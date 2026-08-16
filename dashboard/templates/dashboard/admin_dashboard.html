@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Placement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; padding-top: 70px; }
+        .navbar-custom { background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3f51b5 100%); box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 12px 0; }
+        .navbar-custom .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; }
+        .navbar-custom .navbar-brand span { color: #ffd700; }
+        .btn-gold { background: linear-gradient(135deg, #ffd700 0%, #f9a825 100%); border: none; color: #1a1a2e; font-weight: 600; padding: 8px 20px; border-radius: 8px; transition: all 0.3s ease; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4); color: #1a1a2e; }
+        .dashboard-welcome { background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3f51b5 100%); border-radius: 16px; padding: 30px 40px; color: #fff; margin-bottom: 30px; }
+        .text-gold { color: #ffd700; }
+        .stat-card { border-radius: 12px; padding: 20px 24px; transition: all 0.3s ease; cursor: pointer; border: none; }
+        .stat-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .stat-card .stat-number { font-size: 2.5rem; font-weight: 700; margin: 0; }
+        .stat-card .stat-label { font-size: 0.9rem; opacity: 0.8; margin: 0; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+        .card-header { border-radius: 12px 12px 0 0 !important; border: none; padding: 16px 24px; font-weight: 600; }
+        .card-header.bg-gradient-primary { background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: #fff; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .chart-container { height: 220px; width: 100%; position: relative; }
+        canvas { display: block; width: 100% !important; height: 100% !important; }
+        .no-data-box { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 200px; color: #6c757d; }
+        .no-data-box i { font-size: 3rem; margin-bottom: 10px; opacity: 0.5; }
+        .no-data-box p { margin: 0; font-size: 0.95rem; }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 576px) {
+            body { padding-top: 60px; }
+            .navbar-custom .navbar-brand { font-size: 1rem; }
+            .navbar-custom .btn-gold { font-size: 0.7rem; padding: 4px 12px; }
+            .dashboard-welcome { padding: 16px 20px; }
+            .dashboard-welcome h1 { font-size: 1.5rem; }
+            .stat-card { padding: 14px 18px; }
+            .stat-card .stat-number { font-size: 1.8rem; }
+            .stat-card .stat-label { font-size: 0.75rem; }
+            .card-header { padding: 12px 16px; font-size: 0.9rem; }
+            .chart-container { height: 180px; }
+            .list-group-item { font-size: 0.85rem; padding: 10px 14px; }
+            .list-group-item small { font-size: 0.7rem; }
+            .badge { font-size: 0.7rem; }
+        }
+        @media (max-width: 768px) {
+            .dashboard-welcome { padding: 20px 24px; }
+            .dashboard-welcome h1 { font-size: 1.8rem; }
+            .stat-card .stat-number { font-size: 2rem; }
+            .chart-container { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'admin_dashboard' %}">🎓 Placement<span>Portal</span> <small class="text-gold">Admin</small></a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <span class="text-white opacity-75 d-none d-sm-inline"><i class="bi bi-person-circle"></i> {{ user.username }}</span>
+                <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-gold btn-sm"><i class="bi bi-gear"></i> <span class="d-none d-sm-inline">Admin Panel</span></a>
+                <a href="/admin/" class="btn btn-outline-light btn-sm"><span class="d-none d-sm-inline">Django Admin</span></a>
+                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}{% endif %}
+
+        <div class="dashboard-welcome fade-in-up"><div class="row align-items-center"><div class="col-12"><h1 class="display-5 fw-bold">👋 Welcome, <span class="text-gold">Admin</span></h1><p class="mb-0">Manage your placement portal efficiently</p></div></div></div>
+
+        <div class="row g-3 g-md-4">
+            <div class="col-6 col-md-3"><div class="card stat-card bg-primary text-white fade-in-up delay-1"><div class="card-body"><h6 class="stat-label"><i class="bi bi-people"></i> Students</h6><h2 class="stat-number">{{ total_students }}</h2></div></div></div>
+            <div class="col-6 col-md-3"><div class="card stat-card bg-success text-white fade-in-up delay-2"><div class="card-body"><h6 class="stat-label"><i class="bi bi-file-text"></i> Tests</h6><h2 class="stat-number">{{ total_tests }}</h2></div></div></div>
+            <div class="col-6 col-md-3"><div class="card stat-card bg-info text-white fade-in-up delay-3"><div class="card-body"><h6 class="stat-label"><i class="bi bi-question-circle"></i> Questions</h6><h2 class="stat-number">{{ total_questions }}</h2></div></div></div>
+            <div class="col-6 col-md-3"><div class="card stat-card bg-warning text-dark fade-in-up delay-4"><div class="card-body"><h6 class="stat-label"><i class="bi bi-graph-up"></i> Attempts</h6><h2 class="stat-number">{{ total_attempts }}</h2></div></div></div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 col-md-6">
+                <div class="card fade-in-up">
+                    <div class="card-header bg-gradient-primary"><h6 class="mb-0"><i class="bi bi-pie-chart"></i> Test Performance</h6></div>
+                    <div class="card-body">
+                        <div class="chart-container"><canvas id="testChart"></canvas></div>
+                        {% if has_real_test_stats %}<p class="text-center text-success small mt-2"><i class="bi bi-check-circle"></i> Based on student test performance</p>{% else %}<div class="no-data-box"><i class="bi bi-bar-chart"></i><p>No test data available yet.</p><p class="text-muted small">Students need to take tests to see performance data.</p></div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="card fade-in-up">
+                    <div class="card-header bg-gradient-primary"><h6 class="mb-0"><i class="bi bi-bar-chart"></i> Overall Stats</h6></div>
+                    <div class="card-body">
+                        <div class="chart-container"><canvas id="statsChart"></canvas></div>
+                        <p class="text-center text-muted small mt-2"><i class="bi bi-database"></i> System Overview</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 col-md-6">
+                <div class="card h-100 fade-in-up">
+                    <div class="card-header bg-gradient-primary d-flex justify-content-between align-items-center"><h6 class="mb-0"><i class="bi bi-file-text"></i> Recent Tests</h6><span class="badge bg-light text-dark">{{ recent_tests|length }}</span></div>
+                    <div class="card-body p-0">
+                        {% if recent_tests %}<div class="list-group list-group-flush">{% for test in recent_tests %}<div class="list-group-item d-flex justify-content-between align-items-center"><div><strong>{{ test.name }}</strong><br><small class="text-muted">{{ test.created_at|date:"M d, Y" }}</small></div><span class="badge {% if test.is_published %}bg-success{% else %}bg-secondary{% endif %}">{{ test.is_published|yesno:"Published,Draft" }}</span></div>{% endfor %}</div>{% else %}<div class="text-center py-4"><p class="text-muted">No tests yet.</p></div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="card h-100 fade-in-up">
+                    <div class="card-header bg-gradient-primary d-flex justify-content-between align-items-center"><h6 class="mb-0"><i class="bi bi-graph-up"></i> Recent Attempts</h6><span class="badge bg-light text-dark">{{ recent_attempts|length }}</span></div>
+                    <div class="card-body p-0">
+                        {% if recent_attempts %}<div class="list-group list-group-flush">{% for attempt in recent_attempts %}<div class="list-group-item d-flex justify-content-between align-items-center"><div><strong>{{ attempt.student.username }}</strong><br><small class="text-muted">{{ attempt.test.name }}</small></div><span class="badge {% if attempt.is_passed %}bg-success{% else %}bg-danger{% endif %}">{{ attempt.score_obtained|floatformat:1 }}%</span></div>{% endfor %}</div>{% else %}<div class="text-center py-4"><p class="text-muted">No attempts yet.</p></div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script id="tests-stats-json" type="application/json">{{ tests_stats|default:"[]"|safe }}</script>
+    <div id="stats-data" style="display:none;"
+         data-students="{{ total_students|default:0 }}"
+         data-tests="{{ total_tests|default:0 }}"
+         data-questions="{{ total_questions|default:0 }}"
+         data-attempts="{{ total_attempts|default:0 }}"></div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            function loadChartJS() {
+                var chartScripts = ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js', 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js'];
+                var scriptIndex = 0;
+                function tryLoadNext() {
+                    if (scriptIndex >= chartScripts.length) { console.error('All Chart.js CDNs failed'); return; }
+                    var script = document.createElement('script');
+                    script.src = chartScripts[scriptIndex];
+                    script.onload = function() { createCharts(); };
+                    script.onerror = function() { scriptIndex++; tryLoadNext(); };
+                    document.head.appendChild(script);
+                }
+                tryLoadNext();
+            }
+            function createCharts() {
+                if (typeof Chart === 'undefined') { console.error('Chart.js not defined'); return; }
+                var testData = [];
+                var testDataEl = document.getElementById('tests-stats-json');
+                if (testDataEl) {
+                    try { testData = JSON.parse(testDataEl.textContent || '[]'); } catch (err) { console.error('tests_stats parse error', err); }
+                }
+
+                var testCtxEl = document.getElementById('testChart');
+                if (testCtxEl && Array.isArray(testData) && testData.length > 0) {
+                    var testCtx = testCtxEl.getContext('2d');
+                    var testLabels = [], testScores = [], testPassRates = [];
+                    for (var i = 0; i < testData.length; i++) { testLabels.push(testData[i].test_name || 'Test ' + (i + 1)); testScores.push(testData[i].avg_score || 0); testPassRates.push(testData[i].pass_rate || 0); }
+                    try { new Chart(testCtx, { type: 'bar', data: { labels: testLabels, datasets: [{ label: 'Avg Score %', data: testScores, backgroundColor: '#1a237e', borderColor: '#1a237e', borderWidth: 1 }, { label: 'Pass Rate %', data: testPassRates, backgroundColor: '#ffd700', borderColor: '#f9a825', borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top', labels: { font: { size: 10 } } } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function(value) { return value + '%'; } } } } } }); } catch(e) { console.log('Error creating test chart:', e); }
+                }
+                var statsCtxEl = document.getElementById('statsChart');
+                var statsEl = document.getElementById('stats-data');
+                if (statsCtxEl && statsEl) {
+                    var statsCtx = statsCtxEl.getContext('2d');
+                    var statsData = [parseInt(statsEl.dataset.students) || 0, parseInt(statsEl.dataset.tests) || 0, parseInt(statsEl.dataset.questions) || 0, parseInt(statsEl.dataset.attempts) || 0];
+                    try { new Chart(statsCtx, { type: 'doughnut', data: { labels: ['Students', 'Tests', 'Questions', 'Attempts'], datasets: [{ data: statsData, backgroundColor: ['#1a237e', '#28a745', '#17a2b8', '#ffc107'], borderColor: '#fff', borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom', labels: { font: { size: 10 } } } } } }); } catch(e) { console.log('Error creating stats chart:', e); }
+                }
+            }
+            loadChartJS();
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>setTimeout(function(){document.querySelectorAll('.alert').forEach(function(alert){new bootstrap.Alert(alert).close();});},5000);</script>
+</body>
+</html>

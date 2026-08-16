@@ -1,0 +1,60 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Edit Test{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in-up">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">✏️ Edit Test: {{ test.name }}</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Test Name *</label>
+                        <input type="text" name="name" class="form-control" value="{{ test.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2">{{ test.description }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Test Type *</label>
+                            <select name="test_type" class="form-control" required>
+                                <option value="APTITUDE" {% if test.test_type == 'APTITUDE' %}selected{% endif %}>Aptitude</option>
+                                <option value="CODING" {% if test.test_type == 'CODING' %}selected{% endif %}>Coding</option>
+                                <option value="MIXED" {% if test.test_type == 'MIXED' %}selected{% endif %}>Mixed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Time Limit (minutes) *</label>
+                            <input type="number" name="time_limit_minutes" class="form-control" value="{{ test.time_limit_minutes }}" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Passing Score (%) *</label>
+                            <input type="number" name="passing_score" class="form-control" value="{{ test.passing_score }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status</label>
+                            <div class="form-check mt-2">
+                                <input type="checkbox" name="is_published" class="form-check-input" id="published" {% if test.is_published %}checked{% endif %}>
+                                <label class="form-check-label" for="published">Publish Test</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gold">Update Test</button>
+                        <a href="{% url 'admin_panel:test_list' %}" class="btn btn-secondary-custom">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

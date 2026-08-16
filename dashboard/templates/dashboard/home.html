@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Portal - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3f51b5 100%);
+            min-height: 100vh;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd700 0%, #f9a825 100%);
+            border: none;
+            color: #1a1a2e;
+            font-weight: 600;
+            padding: 12px 30px;
+            border-radius: 8px;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+        }
+        .btn-outline-light:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .text-gold {
+            color: #ffd700;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255,255,255,0.2);
+        }
+        .feature-card i {
+            font-size: 3rem;
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid min-vh-100 d-flex align-items-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center text-white">
+                    <h1 class="display-1 fw-bold">
+                        🎓 <span class="text-gold">Placement</span> Portal
+                    </h1>
+                    <p class="lead fs-3 mt-3 opacity-75">Your one-stop platform for placement preparation</p>
+                    <p class="fs-5 mt-2 opacity-50">Practice aptitude tests, coding quizzes, and track your progress</p>
+                    
+                    <div class="mt-5 d-flex gap-3 justify-content-center flex-wrap">
+                        <a href="{% url 'register' %}" class="btn btn-gold btn-lg px-5 py-3">
+                            <i class="bi bi-person-plus"></i> Get Started
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-5 py-3">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </div>
+                    
+                    <div class="row mt-5 pt-4 g-4">
+                        <div class="col-md-4">
+                            <div class="feature-card">
+                                <i class="bi bi-question-circle"></i>
+                                <h5 class="mt-2">Practice Tests</h5>
+                                <small class="opacity-75">Aptitude & coding quizzes</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="feature-card">
+                                <i class="bi bi-graph-up"></i>
+                                <h5 class="mt-2">Track Progress</h5>
+                                <small class="opacity-75">Monitor your performance</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="feature-card">
+                                <i class="bi bi-trophy"></i>
+                                <h5 class="mt-2">Leaderboard</h5>
+                                <small class="opacity-75">Compete with peers</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taking Test - Placement Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f0f2f5; padding-top: 60px; }
+        .navbar-custom { background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3f51b5 100%); box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 10px 0; }
+        .navbar-custom .navbar-brand { font-weight: 700; font-size: 1.2rem; color: #fff !important; }
+        .navbar-custom .navbar-brand span { color: #ffd700; }
+        .timer-danger { color: #dc3545; font-weight: bold; font-size: 1.2rem; }
+        .timer-warning { color: #ffc107; font-weight: bold; font-size: 1.2rem; }
+        .timer-safe { color: #28a745; font-weight: bold; font-size: 1.2rem; }
+        .question-card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 20px; transition: all 0.3s ease; }
+        .question-card.answered { border-left: 4px solid #28a745; }
+        .question-card.unanswered { border-left: 4px solid #dc3545; }
+        .question-number { background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: #fff; padding: 5px 14px; border-radius: 50%; display: inline-block; margin-right: 10px; font-weight: 600; }
+        .nav-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #eef2f7; background: #fff; font-weight: 600; transition: all 0.3s ease; cursor: pointer; margin: 4px; }
+        .nav-btn.answered { background: #28a745; color: #fff; border-color: #28a745; }
+        .nav-btn.unanswered { background: #dc3545; color: #fff; border-color: #dc3545; }
+        .nav-btn.current { border: 3px solid #1a237e; transform: scale(1.1); }
+        .nav-btn:hover { transform: scale(1.05); }
+        .btn-gold { background: linear-gradient(135deg, #ffd700 0%, #f9a825 100%); border: none; color: #1a1a2e; font-weight: 600; transition: all 0.3s ease; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4); color: #1a1a2e; }
+        .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
+        .progress-custom { height: 25px; border-radius: 10px; }
+        .progress-custom .progress-bar { border-radius: 10px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); font-weight: 600; }
+        #question-navigator { max-height: 400px; overflow-y: auto; }
+        .card-header.bg-gradient-primary { background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: #fff; }
+        .card-header.bg-secondary-custom { background: #6c757d; color: #fff; }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body { padding-top: 55px; }
+            .navbar-custom .navbar-brand { font-size: 0.9rem; }
+            .navbar-custom .navbar-text { font-size: 0.8rem; }
+            .navbar-custom .navbar-text #timer { font-size: 1rem !important; }
+            .col-md-8 { width: 100%; padding: 0 10px; }
+            .col-md-4 { width: 100%; padding: 0 10px; }
+            #question-navigator { display: flex; flex-wrap: wrap; justify-content: center; max-height: none; padding: 10px 0; }
+            .nav-btn { width: 35px; height: 35px; font-size: 0.8rem; margin: 3px; }
+            .sticky-top { position: relative !important; top: auto !important; }
+            .card { margin-bottom: 15px; }
+            .card-header { padding: 10px 14px; font-size: 0.85rem; }
+            .card-body { padding: 14px; }
+            .question-card .card-body { padding: 14px; }
+            .question-card h6 { font-size: 0.9rem; }
+            .question-card .form-check { padding-left: 1.8rem; }
+            .question-card .form-check-label { font-size: 0.85rem; }
+            .progress-custom { height: 20px; }
+            .progress-custom .progress-bar { font-size: 0.75rem; }
+            #answered-count { font-size: 1.8rem; }
+            .btn { font-size: 0.85rem; padding: 8px 16px; }
+        }
+        @media (max-width: 480px) {
+            .nav-btn { width: 30px; height: 30px; font-size: 0.7rem; margin: 2px; }
+            .question-card h6 { font-size: 0.8rem; }
+            .question-card .form-check-label { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">🎓 Placement<span>Portal</span></a>
+            <div class="navbar-text text-light">⏱️ <span id="timer" class="timer-safe">0:00</span></div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8">
+                <form id="testForm">
+                    {% csrf_token %}
+                    {% for answer in answers %}
+                        <div class="card question-card unanswered" id="question-{{ forloop.counter0 }}">
+                            <div class="card-body">
+                                <h6><span class="question-number">{{ forloop.counter }}</span> {{ answer.question.question_text }}</h6>
+                                {% if answer.question.question_type == 'MCQ' %}
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="answer_{{ answer.id }}" value="A" id="q{{ answer.id }}_a" {% if answer.selected_option == 'A' %}checked{% endif %} data-answer-id="{{ answer.id }}"><label class="form-check-label" for="q{{ answer.id }}_a">A) {{ answer.question.option_a }}</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="answer_{{ answer.id }}" value="B" id="q{{ answer.id }}_b" {% if answer.selected_option == 'B' %}checked{% endif %} data-answer-id="{{ answer.id }}"><label class="form-check-label" for="q{{ answer.id }}_b">B) {{ answer.question.option_b }}</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="answer_{{ answer.id }}" value="C" id="q{{ answer.id }}_c" {% if answer.selected_option == 'C' %}checked{% endif %} data-answer-id="{{ answer.id }}"><label class="form-check-label" for="q{{ answer.id }}_c">C) {{ answer.question.option_c }}</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="answer_{{ answer.id }}" value="D" id="q{{ answer.id }}_d" {% if answer.selected_option == 'D' %}checked{% endif %} data-answer-id="{{ answer.id }}"><label class="form-check-label" for="q{{ answer.id }}_d">D) {{ answer.question.option_d }}</label></div>
+                                {% else %}<div class="alert alert-info">Coding question - Implementation coming soon!</div>{% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </form>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-gradient-primary"><h5 class="mb-0"><i class="bi bi-speedometer2"></i> Progress</h5></div>
+                    <div class="card-body">
+                        <h3 id="answered-count">0</h3><p>Answered out of {{ total_questions }}</p>
+                        <div class="progress progress-custom"><div id="progress-bar" class="progress-bar" style="width: 0%;">0%</div></div>
+                        <hr><button onclick="submitTest()" class="btn btn-gold w-100" id="submitBtn"><i class="bi bi-check-circle"></i> Submit Test</button>
+                    </div>
+                </div>
+                <div class="card mt-3">
+                    <div class="card-header bg-secondary-custom"><h6 class="mb-0"><i class="bi bi-grid"></i> Navigator</h6></div>
+                    <div class="card-body" id="question-navigator">
+                        {% for answer in answers %}<button class="nav-btn unanswered" data-index="{{ forloop.counter0 }}" onclick="scrollToQuestion(this.dataset.index)">{{ forloop.counter }}</button>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCSRFToken() { var token = document.querySelector('[name=csrfmiddlewaretoken]'); return token ? token.value : null; }
+        var timeLeft = parseInt('{{ time_limit }}') || 0;
+        var timerInterval = null;
+        var isSubmitting = false;
+        function startTimer() {
+            if (timeLeft <= 0) { document.getElementById('timer').textContent = '0:00'; return; }
+            var timerDisplay = document.getElementById('timer');
+            timerInterval = setInterval(function() {
+                timeLeft = timeLeft - 1;
+                var minutes = Math.floor(timeLeft / 60);
+                var seconds = timeLeft % 60;
+                var displayTime = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+                timerDisplay.textContent = displayTime;
+                if (timeLeft <= 60) timerDisplay.className = 'timer-danger';
+                else if (timeLeft <= 180) timerDisplay.className = 'timer-warning';
+                else timerDisplay.className = 'timer-safe';
+                if (timeLeft <= 0) { clearInterval(timerInterval); alert('⏰ Time is up! Submitting...'); submitTest(); }
+            }, 1000);
+        }
+        function saveAnswer(answerId, option) {
+            var csrfToken = getCSRFToken();
+            if (!csrfToken) return;
+            fetch('/tests/submit-answer/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify({ answer_id: answerId, selected_option: option, time_taken: 0 })
+            }).then(function(response) { return response.json(); }).then(function(data) { if (data.success) updateProgress(); }).catch(function(error) { console.error('Error:', error); });
+        }
+        function updateProgress() {
+            var total = parseInt('{{ total_questions }}') || 1;
+            var checkedInputs = document.querySelectorAll('input[type="radio"]:checked');
+            var answeredQuestions = new Set();
+            checkedInputs.forEach(function(input) { if (input.name.startsWith('answer_')) { answeredQuestions.add(input.name); } });
+            var answered = answeredQuestions.size;
+            document.getElementById('answered-count').textContent = answered;
+            var percentage = Math.round((answered / total) * 100);
+            var progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+            document.querySelectorAll('.question-card').forEach(function(card, index) {
+                var inputs = card.querySelectorAll('input[type="radio"]');
+                var isAnswered = false;
+                inputs.forEach(function(input) { if (input.checked) isAnswered = true; });
+                card.className = 'card question-card ' + (isAnswered ? 'answered' : 'unanswered');
+            });
+            document.querySelectorAll('.nav-btn').forEach(function(btn, index) {
+                var card = document.getElementById('question-' + index);
+                if (card) {
+                    var inputs = card.querySelectorAll('input[type="radio"]');
+                    var isAnswered = false;
+                    inputs.forEach(function(input) { if (input.checked) isAnswered = true; });
+                    btn.className = 'nav-btn ' + (isAnswered ? 'answered' : 'unanswered');
+                }
+            });
+        }
+        function scrollToQuestion(index) {
+            var element = document.getElementById('question-' + index);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.querySelectorAll('.question-card').forEach(function(c) { c.style.border = 'none'; });
+                element.style.border = '3px solid #1a237e';
+                setTimeout(function() { element.style.border = ''; }, 2000);
+            }
+        }
+        function submitTest() {
+            if (isSubmitting) return;
+            if (confirm('⚠️ Are you sure you want to submit the test?')) {
+                isSubmitting = true;
+                var submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '⏳ Submitting...';
+                clearInterval(timerInterval);
+                var attemptId = '{{ attempt.id }}';
+                if (attemptId) {
+                    fetch('/tests/submit/' + attemptId + '/', {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': getCSRFToken() }
+                    }).then(function(response) {
+                        if (response.redirected) window.location.href = response.url;
+                        else window.location.href = '/tests/result/' + attemptId + '/';
+                    }).catch(function() { window.location.href = '/tests/result/' + attemptId + '/'; });
+                }
+            }
+        }
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.type === 'radio' && e.target.name.startsWith('answer_')) {
+                var answerId = parseInt(e.target.getAttribute('data-answer-id')) || parseInt(e.target.name.split('_')[1]);
+                if (answerId) { saveAnswer(answerId, e.target.value); }
+                updateProgress();
+            }
+        });
+        window.onload = function() { startTimer(); setTimeout(updateProgress, 200); };
+        window.addEventListener('beforeunload', function(e) {
+            if (timeLeft > 0 && !isSubmitting) { e.preventDefault(); e.returnValue = 'You have an unfinished test.'; }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.sqlite3
+.git/
+README.md
+.vscode/
+.idea/
+.env
+*.log
+media/
+node_modules/

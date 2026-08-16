@@ -1,0 +1,123 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Questions{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <h2>📝 Questions</h2>
+    <div>
+        <span class="badge bg-primary me-2">{{ questions|length }} questions</span>
+        <a href="{% url 'admin_panel:question_add' %}" class="btn btn-gold">
+            <i class="bi bi-plus-circle"></i> Add Question
+        </a>
+    </div>
+</div>
+
+<!-- ✅ Search & Filter Bar -->
+<div class="card mb-4 fade-in-up">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Search questions..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="topic" class="form-control">
+                    <option value="">All Topics</option>
+                    {% for topic in topics %}
+                        <option value="{{ topic.id }}" {% if topic_filter == topic.id|stringformat:'s' %}selected{% endif %}>
+                            {{ topic.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="difficulty" class="form-control">
+                    <option value="">All Difficulties</option>
+                    <option value="EASY" {% if difficulty_filter == 'EASY' %}selected{% endif %}>Easy</option>
+                    <option value="MEDIUM" {% if difficulty_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                    <option value="HARD" {% if difficulty_filter == 'HARD' %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
+            </div>
+        </form>
+        {% if search_query or topic_filter or difficulty_filter %}
+            <div class="mt-2">
+                <a href="{% url 'admin_panel:question_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card fade-in-up">
+    <div class="card-body p-0">
+        {% if questions %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: #fff;">
+                        <tr>
+                            <th class="px-3 py-3">#</th>
+                            <th class="px-3 py-3">Question</th>
+                            <th class="px-3 py-3">Topic</th>
+                            <th class="px-3 py-3">Type</th>
+                            <th class="px-3 py-3">Difficulty</th>
+                            <th class="px-3 py-3">In Tests</th>
+                            <th class="px-3 py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in questions %}
+                            <tr>
+                                <td class="px-3 py-2">{{ forloop.counter }}</td>
+                                <td class="px-3 py-2">{{ q.question_text|truncatechars:60 }}</td>
+                                <td class="px-3 py-2"><span class="badge bg-info">{{ q.topic.name }}</span></td>
+                                <td class="px-3 py-2">{{ q.get_question_type_display }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="badge bg-{% if q.difficulty == 'EASY' %}success{% elif q.difficulty == 'MEDIUM' %}warning{% else %}danger{% endif %}">
+                                        {{ q.get_difficulty_display }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-2">
+                                    {% with test_count=q.test_questions.count %}
+                                        {% if test_count > 0 %}
+                                            <span class="badge bg-success">{{ test_count }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">0</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="px-3 py-2">
+                                    <a href="{% url 'admin_panel:test_list' %}?add_question={{ q.id }}" class="btn btn-sm btn-primary" title="Add to Test">
+                                        <i class="bi bi-plus-circle"></i>
+                                    </a>
+                                    <a href="{% url 'admin_panel:question_edit' q.id %}" class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'admin_panel:question_delete' q.id %}" class="btn btn-sm btn-danger" title="Delete"
+                                       onclick="return confirm('Delete this question?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-question-octagon display-1 text-muted"></i>
+                <p class="text-muted mt-3">No questions found matching your filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

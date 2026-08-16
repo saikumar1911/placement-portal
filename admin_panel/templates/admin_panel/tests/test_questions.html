@@ -1,0 +1,90 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Test Questions{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📋 {{ test.name }} - Questions</h2>
+        <div>
+            <span class="badge bg-primary me-2">Total: {{ total_questions }}</span>
+            <a href="{% url 'admin_panel:test_list' %}" class="btn btn-secondary-custom btn-sm">Back to Tests</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Current Questions -->
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header bg-primary-gradient">
+                    <h6 class="mb-0">📝 Questions in Test</h6>
+                </div>
+                <div class="card-body p-0">
+                    {% if test_questions %}
+                        <div class="list-group list-group-flush">
+                            {% for tq in test_questions %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-primary me-2">#{{ tq.order }}</span>
+                                        {{ tq.question.question_text|truncatechars:60 }}
+                                        <br>
+                                        <small class="text-muted">{{ tq.question.topic.name }} • {{ tq.marks }} mark{{ tq.marks|pluralize }}</small>
+                                    </div>
+                                    <a href="{% url 'admin_panel:remove_question_from_test' test.id tq.id %}" 
+                                       class="btn btn-sm btn-danger" onclick="return confirm('Remove this question?')">
+                                        <i class="bi bi-x-circle"></i>
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <p class="text-muted mt-2">No questions added to this test yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add Questions -->
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">➕ Add Questions</h6>
+                </div>
+                <div class="card-body">
+                    {% if available_questions %}
+                        <form method="POST" action="{% url 'admin_panel:add_question_to_test' test.id %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label">Select Question</label>
+                                <select name="question_id" class="form-control" required>
+                                    <option value="">-- Select --</option>
+                                    {% for q in available_questions %}
+                                        <option value="{{ q.id }}">
+                                            {{ q.question_text|truncatechars:50 }} ({{ q.topic.name }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Marks</label>
+                                <input type="number" name="marks" class="form-control" value="1">
+                            </div>
+                            <button type="submit" class="btn btn-gold w-100">Add to Test</button>
+                        </form>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="bi bi-check-circle display-4 text-success"></i>
+                            <p class="text-muted mt-2">All available questions are already in this test.</p>
+                            <a href="{% url 'admin_panel:question_add' %}" class="btn btn-gold w-100">Create New Question</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

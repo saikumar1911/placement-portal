@@ -1,0 +1,215 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <h2 class="mb-4">📊 Admin Dashboard</h2>
+    
+    <!-- Stats Cards -->
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle text-white-50">Topics</h6>
+                    <h2 class="card-title display-4 fw-bold mb-0">{{ total_topics }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle text-white-50">Questions</h6>
+                    <h2 class="card-title display-4 fw-bold mb-0">{{ total_questions }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle text-white-50">Tests</h6>
+                    <h2 class="card-title display-4 fw-bold mb-0">{{ total_tests }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h6 class="card-subtitle text-dark-50">Students</h6>
+                    <h2 class="card-title display-4 fw-bold mb-0">{{ total_students }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Charts -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-pie-chart"></i> Test Performance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height:220px;">
+                        <canvas id="testChart"></canvas>
+                    </div>
+                    {% if has_real_test_stats %}
+                        <p class="text-center text-success small mt-2"><i class="bi bi-check-circle"></i> Based on student test performance</p>
+                    {% else %}
+                        <div class="no-data-box">
+                            <i class="bi bi-bar-chart"></i>
+                            <p>No test data available yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Overall Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height:220px;">
+                        <canvas id="statsChart"></canvas>
+                    </div>
+                    {% if total_students > 0 or total_tests > 0 or total_questions > 0 or total_attempts > 0 %}
+                        <p class="text-center text-success small mt-2"><i class="bi bi-check-circle"></i> System Overview</p>
+                    {% else %}
+                        <div class="no-data-box">
+                            <i class="bi bi-database"></i>
+                            <p>No data available yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script id="tests-stats-json" type="application/json">{{ tests_stats|default:"[]"|safe }}</script>
+    <div id="stats-data" style="display:none;"
+         data-students="{{ total_students|default:0 }}"
+         data-tests="{{ total_tests|default:0 }}"
+         data-questions="{{ total_questions|default:0 }}"
+         data-attempts="{{ total_attempts|default:0 }}"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                // Parse tests_stats from a safe JSON script tag to avoid template injection issues
+                var testData = [];
+                var testDataEl = document.getElementById('tests-stats-json');
+                if (testDataEl) {
+                    try { testData = JSON.parse(testDataEl.textContent || '[]'); } catch (err) { console.error('tests_stats parse error', err); }
+                }
+
+                var testCtxEl = document.getElementById('testChart');
+                if (testCtxEl && Array.isArray(testData) && testData.length > 0) {
+                    var testCtx = testCtxEl.getContext('2d');
+                    var testLabels = [];
+                    var testScores = [];
+                    var testPassRates = [];
+                    for (var i = 0; i < testData.length; i++) {
+                        testLabels.push(testData[i].test_name || testData[i].test || ('Test ' + (i+1)));
+                        testScores.push(testData[i].avg_score || 0);
+                        testPassRates.push(testData[i].pass_rate || 0);
+                    }
+
+                    new Chart(testCtx, {
+                        type: 'bar',
+                        data: { labels: testLabels, datasets: [ { label: 'Avg Score %', data: testScores, backgroundColor: '#1a237e' }, { label: 'Pass Rate %', data: testPassRates, backgroundColor: '#ffd700' } ] },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+
+                var statsEl = document.getElementById('stats-data');
+                var statsCtxEl = document.getElementById('statsChart');
+                if (statsCtxEl && statsEl) {
+                    var statsCtx = statsCtxEl.getContext('2d');
+                    var statsData = [parseInt(statsEl.dataset.students)||0, parseInt(statsEl.dataset.tests)||0, parseInt(statsEl.dataset.questions)||0, parseInt(statsEl.dataset.attempts)||0];
+                    new Chart(statsCtx, {
+                        type: 'doughnut',
+                        data: { labels: ['Students','Tests','Questions','Attempts'], datasets: [{ data: statsData, backgroundColor: ['#1a237e','#28a745','#17a2b8','#ffc107'] }] },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+            } catch (e) { console.error('Chart init error:', e); }
+        });
+    </script>
+
+    <!-- Recent Tests & Attempts -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-file-text"></i> Recent Tests</h6>
+                    <span class="badge bg-light text-dark">{{ recent_tests|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_tests %}
+                        <div class="list-group list-group-flush">
+                            {% for test in recent_tests %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ test.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ test.get_test_type_display }} • {{ test.total_questions }} questions</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge {% if test.is_published %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {{ test.is_published|yesno:"Published,Draft" }}
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">{{ test.created_at|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <p class="text-muted mt-2">No tests created yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-graph-up"></i> Recent Attempts</h6>
+                    <span class="badge bg-light text-dark">{{ recent_attempts|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_attempts %}
+                        <div class="list-group list-group-flush">
+                            {% for attempt in recent_attempts %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ attempt.student.username }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ attempt.test.name }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge {% if attempt.is_passed %}bg-success{% else %}bg-danger{% endif %}">
+                                            {{ attempt.score_obtained|floatformat:1 }}%
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">{{ attempt.submitted_at|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-clipboard-x display-4 text-muted"></i>
+                            <p class="text-muted mt-2">No attempts yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

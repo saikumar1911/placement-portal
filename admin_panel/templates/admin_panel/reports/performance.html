@@ -1,0 +1,101 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}Reports{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.progress-bar[data-width]').forEach(function (bar) {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <h2 class="mb-4">📊 Performance Reports</h2>
+    
+    <!-- Summary Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Students</h6>
+                    <h2 class="mb-0">{{ total_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Total Attempts</h6>
+                    <h2 class="mb-0">{{ total_attempts }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Total Tests</h6>
+                    <h2 class="mb-0">{{ total_tests }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test-wise Performance -->
+    <div class="card">
+        <div class="card-header bg-primary-gradient">
+            <h6 class="mb-0">📊 Test-wise Performance</h6>
+        </div>
+        <div class="card-body p-0">
+            {% if test_performance %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead style="background: linear-gradient(135deg, #1a237e 0%, #283593 100%); color: #fff;">
+                            <tr>
+                                <th class="px-3 py-3">Test Name</th>
+                                <th class="px-3 py-3">Attempts</th>
+                                <th class="px-3 py-3">Avg Score</th>
+                                <th class="px-3 py-3">Pass Rate</th>
+                                <th class="px-3 py-3">Passed</th>
+                                <th class="px-3 py-3">Failed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tp in test_performance %}
+                                <tr>
+                                    <td class="px-3 py-2"><strong>{{ tp.test.name }}</strong></td>
+                                    <td class="px-3 py-2">{{ tp.total_attempts }}</td>
+                                    <td class="px-3 py-2">
+                                        <span class="badge {% if tp.avg_score >= 60 %}bg-success{% elif tp.avg_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ tp.avg_score }}%
+                                        </span>
+                                    </td>
+                                    <td class="px-3 py-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 8px;">
+                                                <div class="progress-bar bg-success" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ tp.pass_rate }}" data-width="{{ tp.pass_rate }}" style="width: 0%;"></div>
+                                            </div>
+                                            <span>{{ tp.pass_rate }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-3 py-2"><span class="badge bg-success">{{ tp.pass_count }}</span></td>
+                                    <td class="px-3 py-2"><span class="badge bg-danger">{{ tp.fail_count }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-graph-up display-1 text-muted"></i>
+                    <p class="text-muted mt-3">No test attempts yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
