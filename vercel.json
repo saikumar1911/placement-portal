@@ -21,5 +21,10 @@
       "src": "/(.*)",
       "dest": "placement_portal/wsgi.py"
     }
-  ]
+  ],
+  "functions": {
+    "placement_portal/wsgi.py": {
+      "maxDuration": 10
+    }
+  }
 }
